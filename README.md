@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/media/hero.gif" alt="An endgame port: six berths of STS cranes working ships, rows of RTG yard blocks and roads, seen from above as the camera turns" width="100%">
+<img src="docs/media/hero.gif" alt="The showcase port seen from above as the camera turns: four berths of STS cranes working ships, yard blocks, roads and an AGV terminal" width="100%">
 
 # PORT SKYLINES
 
@@ -50,7 +50,7 @@ Click a **berth** onto the coast: feeder (200 m), Panamax (300 m) or Neopanamax 
 ### Work ships at true scale
 **STS cranes** stand on 30.5 m rails and reach across the widest ship their kind serves. Deck stacks are drawn box by box, as many rows across as the ship class carries. Tractors shuttle each box to a handover slot.
 
-<img src="docs/media/ship.gif" alt="A Panamax alongside its berth with three STS cranes working its deck of containers while tractors wait below" width="100%">
+<img src="docs/media/ship.gif" alt="Three STS cranes working a ship alongside its berth, with yard blocks and an AGV terminal behind" width="100%">
 
 </td>
 </tr>
@@ -100,12 +100,12 @@ Lines offer **weekly services** for berth windows, and you plan the week berth b
 
 <table>
 <tr>
-<td width="50%"><img src="docs/media/showcase_port.png" alt="The showcase port: berths with cranes on the left, rows of yard blocks, roads and the HUD with money, KPIs and toolbar" width="100%"></td>
-<td width="50%"><img src="docs/ui-audit/after/05_contracts.png" alt="The Contracts panel showing the week planned berth by berth, with line reputation and a feeder offer" width="100%"></td>
+<td width="50%"><img src="docs/media/shot_overview.png" alt="The whole showcase port from above: four berths, yard blocks, the spine road, a roundabout and the barge berth on the river" width="100%"></td>
+<td width="50%"><img src="docs/media/shot_berth.png" alt="STS cranes working a ship at a berth, with an AGV terminal and yard blocks behind it" width="100%"></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/ui-audit/after/11_traffic_view.png" alt="The Traffic details panel showing tractors, lorries, waiting vehicles and road segments over a feeder berth" width="100%"></td>
-<td width="50%"><img src="docs/media/m8_cranes_after.png" alt="STS cranes at a berth" width="100%"></td>
+<td width="50%"><img src="docs/media/shot_night.png" alt="The same berth at night, with the port lit by floodlights" width="100%"></td>
+<td width="50%"><img src="docs/media/shot_cranes.png" alt="Two berths with their cranes and the manual yard lanes running back from the quay" width="100%"></td>
 </tr>
 </table>
 
