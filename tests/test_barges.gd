@@ -19,6 +19,7 @@ func _initialize() -> void:
 	_test_a_barge_berth_takes_only_barges()
 	_test_barge_boxes_leave_only_by_barge()
 	_test_no_barge_no_booking()
+	_test_a_barge_waits_on_no_export_lorry()
 	_test_a_barge_discount_takes_from_road_and_rail()
 	print("tests: %d failure(s)" % _failures)
 	quit(1 if _failures else 0)
@@ -133,6 +134,30 @@ func _test_barge_boxes_leave_only_by_barge() -> void:
 	var landed := AreaFlow._stacks(sim, exports).of_kind("export", sim.boxes).filter(func(id: int) -> bool: return sim.boxes[id].line == "riverline")
 	_expect(landed.size(), 10, "what the barge lands waits in the export block")
 	_expect(landed.all(func(id: int) -> bool: return sim.by_barge_to(id)), true, "from places on the river")
+
+
+## A barge loads barge boxes, never exports, so lorries bringing exports for
+## the terminal's next ship don't hold it: with none of its boxes to load it
+## sails once it has landed its own (month soak: 30 h for 100 moves, waiting
+## on the export demand a ULCV and a Panamax kept up).
+func _test_a_barge_waits_on_no_export_lorry() -> void:
+	var sim := AreaPort.base(RandomPort.quick(), "")
+	AreaPort.add_export_block(sim)
+	# A Panamax due at the berth in a day: its 500 exports are wanted here for a long while.
+	sim.contracts.services.append({"id": 901, "line": "aurora", "kind": "panamax", "start": roundi(sim.clock.calendar_minutes()) + 1440, "window_hours": 24.0, "moves": 0, "apron": 1, "any_berth": false, "asked": 0, "next_start": -1.0})
+	_expect(AreaFlow.export_demand_at(sim, sim.areas.list[1].terminal) > 0, true, "exports are wanted at the terminal")
+	var barge := PortSim.Ship.new("barge", "riverline", sim.clock.calendar_minutes() + 6000.0, 10, 30)
+	barge.apron = 1
+	barge.from = 0
+	barge.state = PortSim.Ship.State.WORKING
+	barge.sail = 1.0
+	barge.berthed = sim.clock.calendar_minutes()
+	sim.ships.append(barge)
+	for i in roundi(4 * 60.0 / SimClock.CALENDAR_MINUTES_PER_TICK):
+		sim.tick()
+		if barge.state != PortSim.Ship.State.WORKING:
+			break
+	_expect(barge.state != PortSim.Ship.State.WORKING, true, "with no barge box to load it sails within 4 h, not waiting on exports")
 
 
 ## The same port with no barge service: nothing is booked to barge.

@@ -229,7 +229,8 @@ static func work(sim: PortSim, ship: PortSim.Ship) -> void:
 			if ship.empties == 0 or _surplus_empty(sim, ship) == 0:
 				sim._sail(ship, working.size())
 				sim._event("A %s is sailing, fully loaded" % ship.kind, sim.areas.cell_at(ship.apron, 0, 0))
-		elif _export_box(sim, ship) == 0 and not _exports_coming(sim, sim.areas.list[ship.apron].terminal):
+		# A barge loads barge boxes, never exports, so no lorry it could wait for is coming.
+		elif _export_box(sim, ship) == 0 and (sim.rules.ship_classes[ship.kind].inland or not _exports_coming(sim, sim.areas.list[ship.apron].terminal)):
 			# It goes without the rest, but still takes its empties: sailing at once,
 			# a ULCV left 1,000 behind with the depots full (month soak).
 			sim._event("A %s sails %d exports short: none ready in the yard" % [ship.kind, ship.exports], sim.areas.cell_at(ship.apron, 0, 0))
@@ -1281,7 +1282,7 @@ static func export_demand(sim: PortSim) -> int:
 		spare += maxi(-at, 0)
 	var any_berth := 0
 	for service: Dictionary in _due_services(sim):
-		if service.apron not in sim.areas.list:
+		if service.apron not in sim.areas.list and not sim.rules.ship_classes[service.kind].inland:
 			any_berth += sim.rules.ship_classes[service.kind].export_moves
 	return unmet + maxi(any_berth - spare, 0) - sim.stuffing.size() - _lorries(sim).collecting
 
@@ -1305,12 +1306,13 @@ static func _due_services(sim: PortSim) -> Array[Dictionary]:
 ## 294 short with 1,544 in the other terminal, a ULCV 611 short with 1,190).
 static func export_demand_at(sim: PortSim, terminal: int) -> int:
 	var wanted := 0
+	# A barge's room is for barge boxes already in the yard, not exports lorries bring.
 	for ship: PortSim.Ship in sim.ships:
 		var apron: int = ship.apron if ship.apron != 0 else ship.berth
-		if ship.state != PortSim.Ship.State.LEAVING and apron in sim.areas.list and sim.areas.list[apron].terminal == terminal:
+		if ship.state != PortSim.Ship.State.LEAVING and not sim.rules.ship_classes[ship.kind].inland and apron in sim.areas.list and sim.areas.list[apron].terminal == terminal:
 			wanted += ship.exports
 	for service: Dictionary in _due_services(sim):
-		if service.apron in sim.areas.list and sim.areas.list[service.apron].terminal == terminal:
+		if not sim.rules.ship_classes[service.kind].inland and service.apron in sim.areas.list and sim.areas.list[service.apron].terminal == terminal:
 			wanted += sim.rules.ship_classes[service.kind].export_moves
 	return wanted - _exports_at(sim).get(terminal, 0) - _lorries(sim).exports.get(terminal, 0)
 
